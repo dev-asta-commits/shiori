@@ -19,4 +19,4 @@ jobs:
       - name: Build release binary
         run: cargo build --release --locked
       - name: Render the demo note
-        run: ./target/release/loom --print examples/vault/Welcome.md
+        run: ./target/release/shiori --print examples/vault/Welcome.md

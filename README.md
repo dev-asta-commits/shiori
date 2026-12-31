@@ -1,13 +1,13 @@
-# Loom
+# Shiori
 
-Read an Obsidian vault in the terminal. Loom opens notes in a centered Markdown preview, follows wikilinks and backlinks, and hands the current file to your editor with **Ctrl+E**. It reads local files directly and leaves edits to your editor.
+Read an Obsidian vault in the terminal. Shiori opens notes in a centered Markdown preview, follows wikilinks and backlinks, and hands the current file to your editor with **Ctrl+E**. It reads local files directly and leaves edits to your editor.
 
 ```text
    Welcome                                                            vault
    ────────────────────────────────────────────────────────────────────────
    ╭─ Properties ──────────────────── 7 ╮
-   │ title    │ Welcome to loom         │
-   │ tags     │ guide, loom             │
+   │ title    │ Welcome to shiori       │
+   │ tags     │ guide, shiori           │
    │ status   │ evergreen               │
    │ priority │ 1                       │
    │ authors  │ Ada, Grace              │
@@ -15,9 +15,9 @@ Read an Obsidian vault in the terminal. Loom opens notes in a centered Markdown 
    │ meta     │ area: demo, revision: 3 │
    ╰────────────────────────────────────╯
 
-   Welcome to loom
+   Welcome to shiori
 
-   loom is a keyboard-first reader for your Obsidian vault. It renders
+   shiori is a keyboard-first reader for your Obsidian vault. It renders
    notes in preview mode by default — press Ctrl+E to open the current file
    in $EDITOR whenever you want to change something.
 
@@ -34,7 +34,7 @@ From a checkout of this repository, open the [demo vault](examples/vault/Welcome
 ```sh
 cargo run --locked -- examples/vault
 # or
-nix run .#loom -- examples/vault
+nix run .#shiori -- examples/vault
 ```
 
 Press `p` to fold the properties, `/` to find **Linking**, then `Enter` to open it. `Backspace` returns to your previous position. Press `?` for help or `q` to quit.
@@ -46,18 +46,18 @@ Run one of these commands from the repository root:
 | Method | Command |
 | --- | --- |
 | Rust (recent stable toolchain) | `cargo install --locked --path .` |
-| Nix with flakes enabled | `nix profile add .#loom` |
+| Nix with flakes enabled | `nix profile add .#shiori` |
 
-The [flake](flake.nix) exports `loom` and `default` for `x86_64-linux` and `aarch64-linux`. With the flake available as an input named `loom`, add `inputs.loom.packages.${pkgs.stdenv.hostPlatform.system}.default` to `home.packages` or `environment.systemPackages`.
+The [flake](flake.nix) exports `shiori` and `default` for `x86_64-linux` and `aarch64-linux`. With the flake available as an input named `shiori`, add `inputs.shiori.packages.${pkgs.stdenv.hostPlatform.system}.default` to `home.packages` or `environment.systemPackages`.
 
 ```sh
-loom ~/notes                       # open a vault
-loom --set-vault ~/notes           # remember it for future launches
-loom                               # open the saved vault
-loom --print --width 80 ~/notes/Welcome.md
+shiori ~/notes                       # open a vault
+shiori --set-vault ~/notes           # remember it for future launches
+shiori                               # open the saved vault
+shiori --print --width 80 ~/notes/Welcome.md
 ```
 
-An explicit path takes precedence over your saved vault. Without a saved path, `loom` looks for `.obsidian` in the current directory. Use `loom --help` for all flags.
+An explicit path takes precedence over your saved vault. Without a saved path, `shiori` looks for `.obsidian` in the current directory. Use `shiori --help` for all flags.
 
 ## Reading and navigation
 
@@ -92,18 +92,18 @@ In Visual mode, move to extend the selection, press `o` to swap ends, then `y` t
 
 Fenced code blocks show their language and a copy shortcut. Press `y` anywhere inside a block outside Visual mode to copy the original code without the fences, preserving indentation and line breaks. Recognized languages get syntax highlighting.
 
-Loom uses `wl-copy` on Wayland, `xclip` on X11, or `pbcopy` on macOS. Over SSH or when a helper fails, it uses OSC 52 for up to 75,000 bytes. Your terminal must allow clipboard writes.
+Shiori uses `wl-copy` on Wayland, `xclip` on X11, or `pbcopy` on macOS. Over SSH or when a helper fails, it uses OSC 52 for up to 75,000 bytes. Your terminal must allow clipboard writes.
 
 ### Markdown and embeds
 
 - Properties, nested callouts, tables, tasks, footnotes, tags and `==highlights==` render in the preview. `> [!tip]-` starts folded; `> [!tip]+` starts expanded.
-- Follow `[[Note|label]]` and `[[Note#Heading]]`. Put `![[Note]]` or `![[Note#Heading]]` on its own line to embed content. Loom stops recursive cycles.
+- Follow `[[Note|label]]` and `[[Note#Heading]]`. Put `![[Note]]` or `![[Note#Heading]]` on its own line to embed content. Shiori stops recursive cycles.
 - Local images such as `![[diagram.png|300]]` and `![Diagram](diagram.png)` use Kitty graphics or iTerm2 where supported. Other terminals show placeholders. Remote images are never downloaded.
 - Math is displayed as text. Use `--print` for linear output without terminal control sequences, or `--ascii` for simpler interface glyphs.
 
 ## Configuration
 
-`loom --init-config` writes a commented template to `$XDG_CONFIG_HOME/loom/config.toml` (usually `~/.config/loom/config.toml`). It preserves existing files unless you pass `--force`. Use `--config PATH` to select another file.
+`shiori --init-config` writes a commented template to `$XDG_CONFIG_HOME/shiori/config.toml` (usually `~/.config/shiori/config.toml`). It preserves existing files unless you pass `--force`. Use `--config PATH` to select another file.
 
 ```toml
 [general]
@@ -129,13 +129,13 @@ find = ["/", "ctrl+p"]
 grep = ["ctrl+f"]
 ```
 
-`Ctrl+E` uses `general.editor`, then `$EDITOR`, then `$VISUAL`. For a graphical editor, use a command that waits, such as `editor = "code --wait"` under `[general]`. Loom reloads the vault when the editor exits. Press `R` for changes made elsewhere.
+`Ctrl+E` uses `general.editor`, then `$EDITOR`, then `$VISUAL`. For a graphical editor, use a command that waits, such as `editor = "code --wait"` under `[general]`. Shiori reloads the vault when the editor exits. Press `R` for changes made elsewhere.
 
 ### Live themes and Noctalia
 
-Loom reads `theme.toml` beside `config.toml` once a second. Use the color keys from `[theme]` without the section header. Explicit colors in `config.toml` take priority. `NO_COLOR` disables colors.
+Shiori reads `theme.toml` beside `config.toml` once a second. Use the color keys from `[theme]` without the section header. Explicit colors in `config.toml` take priority. `NO_COLOR` disables colors.
 
-For Noctalia, save this sample as `~/.config/noctalia/templates/loom.toml`:
+For Noctalia, save this sample as `~/.config/noctalia/templates/shiori.toml`:
 
 ```toml
 accent = "{{colors.primary_fixed_dim.default.hex}}"
@@ -149,12 +149,12 @@ code_bg = "{{colors.surface_container.default.hex}}"
 Register it in Noctalia's `config.toml`:
 
 ```toml
-[theme.templates.user.noctalia-loom]
-input_path = "$XDG_CONFIG_HOME/noctalia/templates/loom.toml"
-output_path = "$XDG_CONFIG_HOME/loom/theme.toml"
+[theme.templates.user.noctalia-shiori]
+input_path = "$XDG_CONFIG_HOME/noctalia/templates/shiori.toml"
+output_path = "$XDG_CONFIG_HOME/shiori/theme.toml"
 ```
 
-Run `noctalia msg config-reload` and `noctalia msg templates-apply`. Future palette changes apply while Loom is open.
+Run `noctalia msg config-reload` and `noctalia msg templates-apply`. Future palette changes apply while Shiori is open.
 
 ## Development
 

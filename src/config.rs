@@ -1,4 +1,4 @@
-//! Configuration loading from `$XDG_CONFIG_HOME/loom/config.toml` (or `~/.config/loom/config.toml`).
+//! Configuration loading from `$XDG_CONFIG_HOME/shiori/config.toml` (or `~/.config/shiori/config.toml`).
 
 use crate::keys::Keymap;
 use crate::theme::{parse_color, Palette, Theme};
@@ -328,15 +328,15 @@ impl std::fmt::Display for ConfigError {
 
 impl std::error::Error for ConfigError {}
 
-/// XDG config directory for loom: `$XDG_CONFIG_HOME/loom` or `$HOME/.config/loom`.
+/// XDG config directory for shiori: `$XDG_CONFIG_HOME/shiori` or `$HOME/.config/shiori`.
 pub fn config_dir() -> Option<PathBuf> {
     if let Some(xdg) = std::env::var_os("XDG_CONFIG_HOME") {
         let p = PathBuf::from(xdg);
         if p.is_absolute() {
-            return Some(p.join("loom"));
+            return Some(p.join("shiori"));
         }
     }
-    std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".config").join("loom"))
+    std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".config").join("shiori"))
 }
 
 pub fn default_config_path() -> Option<PathBuf> {
@@ -436,10 +436,10 @@ pub fn expand_path(p: &str, base: &Path) -> PathBuf {
     }
 }
 
-/// Fully commented default configuration file content (`loom --init-config`).
+/// Fully commented default configuration file content (`shiori --init-config`).
 pub fn default_config_file() -> String {
-    r##"# loom configuration
-# Located at $XDG_CONFIG_HOME/loom/config.toml (default: ~/.config/loom/config.toml)
+    r##"# shiori configuration
+# Located at $XDG_CONFIG_HOME/shiori/config.toml (default: ~/.config/shiori/config.toml)
 # Every value below is optional; deleting a key restores its built-in default.
 
 [general]
@@ -527,7 +527,7 @@ colors = true
 # unbinds it). Key specs: single characters (`G`, `?`), names (enter, esc, tab,
 # backtab, space, up, down, left, right, home, end, pageup, pagedown,
 # backspace, delete) with optional ctrl+, alt+ and shift+ prefixes.
-# Run `loom` and press ? to see every action with its current binding.
+# Run `shiori` and press ? to see every action with its current binding.
 #
 # [keys]
 # quit = ["q", "ctrl+c"]

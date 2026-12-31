@@ -1,18 +1,18 @@
 //! Frame-level tests: drive the real `App` against a temporary or example vault and
 //! render pinned terminal sizes through Ratatui's `TestBackend`.
 
-use loom_tui::app::{App, AppInit, AppOutcome, Modal, Preview};
-use loom_tui::config::{Borders, Config, Icons};
-use loom_tui::images::Protocol;
-use loom_tui::keys::Keymap;
-use loom_tui::render::{self, DrawResult};
-use loom_tui::theme::Theme;
-use loom_tui::vault::spawn_worker;
 use ratatui::backend::TestBackend;
 use ratatui::buffer::Buffer;
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use ratatui::style::{Color, Modifier};
 use ratatui::Terminal;
+use shiori_tui::app::{App, AppInit, AppOutcome, Modal, Preview};
+use shiori_tui::config::{Borders, Config, Icons};
+use shiori_tui::images::Protocol;
+use shiori_tui::keys::Keymap;
+use shiori_tui::render::{self, DrawResult};
+use shiori_tui::theme::Theme;
+use shiori_tui::vault::spawn_worker;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
@@ -21,7 +21,7 @@ fn example_vault() -> PathBuf {
 }
 
 fn temp_vault(tag: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("loom-frame-{tag}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("shiori-frame-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     dir
@@ -41,7 +41,7 @@ fn make_app(vault: &Path, target: Option<&str>, tweak: impl FnOnce(&mut Config))
         theme,
         keymap,
         vault: vault.to_path_buf(),
-        config_path: PathBuf::from("/home/user/.config/loom/config.toml"),
+        config_path: PathBuf::from("/home/user/.config/shiori/config.toml"),
         worker_tx: worker.tx,
         worker_rx: worker.rx,
         protocol: Protocol::None,
@@ -238,13 +238,13 @@ fn wide_layout_120x36_shows_preview_status() {
 
     assert!(!text.contains("Explorer"));
     assert!(lines[1].contains("─"));
-    assert!(text.contains("Welcome to loom"), "title missing:\n{text}");
+    assert!(text.contains("Welcome to shiori"), "title missing:\n{text}");
     assert!(lines[35].contains("edit"), "hints missing: {:?}", lines[35]);
     assert!(lines[35].ends_with("enter collapse"));
     assert!(!lines[35].contains("Preview"));
     // Properties box inside preview.
     assert!(text.contains("╭─ Properties"), "{text}");
-    assert!(text.contains("title") && text.contains("Welcome to loom"));
+    assert!(text.contains("title") && text.contains("Welcome to shiori"));
     assert!(text.contains("meta") && text.contains("area: demo, revision: 3"));
     // Collapsed callout shows a collapsed glyph and hides its body.
     assert!(
@@ -273,7 +273,7 @@ fn wide_layout_120x36_shows_preview_status() {
     // Frame rows never exceed the requested width.
     for l in &lines {
         assert!(
-            loom_tui::util::display_width(l) <= 120,
+            shiori_tui::util::display_width(l) <= 120,
             "line too wide: {l:?}"
         );
     }
@@ -295,11 +295,11 @@ fn narrow_60x24_falls_back_to_single_pane() {
     );
     // Preview is still fully usable: properties and content render.
     assert!(text.contains("Properties"), "{text}");
-    assert!(text.contains("Welcome to loom"));
+    assert!(text.contains("Welcome to shiori"));
     assert!(lines[23].contains("edit"), "hints on 60 cols:\n{text}");
     for l in &lines {
         assert!(
-            loom_tui::util::display_width(l) <= 60,
+            shiori_tui::util::display_width(l) <= 60,
             "line too wide: {l:?}"
         );
     }
@@ -474,7 +474,7 @@ fn paste_into_finder_strips_newlines() {
     app.handle_paste("embed\nsandbox\n");
     if let Some(Modal::Finder(f)) = &app.modal {
         assert_eq!(f.query, "embed sandbox ");
-        assert!(f.items.iter().any(|i| matches!(&i.kind, loom_tui::app::FinderKind::Note(r) if r == "Notes/Embed sandbox.md")));
+        assert!(f.items.iter().any(|i| matches!(&i.kind, shiori_tui::app::FinderKind::Note(r) if r == "Notes/Embed sandbox.md")));
     } else {
         panic!("finder closed");
     }
@@ -553,7 +553,7 @@ fn enter_on_link_follows_and_enter_on_line_with_multiple_links_opens_picker() {
     key(&mut app, KeyCode::Enter, KeyModifiers::NONE);
     wait_for_note(&mut app, "Welcome.md");
     let _ = render(&mut app, 120, 36);
-    let row_tags = row_with(&app, "#guide #project/loom");
+    let row_tags = row_with(&app, "#guide #project/shiori");
     app.cursor_row = row_tags;
     key(&mut app, KeyCode::Enter, KeyModifiers::NONE);
     assert!(
@@ -563,7 +563,7 @@ fn enter_on_link_follows_and_enter_on_line_with_multiple_links_opens_picker() {
     let (lines, _, _) = render(&mut app, 120, 36);
     let text = frame_text(&lines);
     assert!(text.contains("Links on this line"), "{text}");
-    assert!(text.contains("project/loom"), "{text}");
+    assert!(text.contains("project/shiori"), "{text}");
 }
 
 #[test]
@@ -622,11 +622,11 @@ fn help_modal_lists_all_bindings_and_closes_without_quitting() {
     let text = frame_text(&lines);
     assert!(text.contains("Help"), "{text}");
     assert!(text.contains("General"), "{text}");
-    assert!(text.contains("Quit loom"), "{text}");
+    assert!(text.contains("Quit shiori"), "{text}");
     assert!(text.contains("Find a note or #tag"), "{text}");
     assert!(text.contains("Edit current file in $EDITOR"), "{text}");
     assert!(
-        text.contains("config: /home/user/.config/loom/config.toml"),
+        text.contains("config: /home/user/.config/shiori/config.toml"),
         "{text}"
     );
     assert!(text.contains("vault:"), "{text}");
@@ -964,18 +964,26 @@ fn visual_preview_selects_rendered_text_and_code_copies_source() {
     for (width, height) in [(120, 36), (80, 24), (60, 24), (44, 10)] {
         let mut app = make_app(&example_vault(), Some("Welcome"), |_| {});
         render(&mut app, width, height);
-        app.cursor_row = row_with(&app, "loom is a");
+        app.cursor_row = row_with(&app, "shiori is a");
         app.ensure_cursor_visible();
         type_str(&mut app, "ve");
         let (lines, _, buf) = render(&mut app, width, height);
         assert!(lines.last().unwrap().contains("VISUAL"));
-        let y = lines.iter().position(|s| s.contains("loom is a")).unwrap();
-        let x = lines[y].split("loom is a").next().unwrap().chars().count();
+        let y = lines
+            .iter()
+            .position(|s| s.contains("shiori is a"))
+            .unwrap();
+        let x = lines[y]
+            .split("shiori is a")
+            .next()
+            .unwrap()
+            .chars()
+            .count();
         assert!(buf[(x as u16, y as u16)]
             .modifier
             .contains(ratatui::style::Modifier::REVERSED));
         press(&mut app, 'y');
-        assert_eq!(app.take_outcome(), Some(AppOutcome::Copy("loom".into())));
+        assert_eq!(app.take_outcome(), Some(AppOutcome::Copy("shiori".into())));
         type_str(&mut app, "Vj");
         let (lines, _, _) = render(&mut app, width, height);
         assert!(lines.last().unwrap().contains("VISUAL LINE 2"));
@@ -984,7 +992,7 @@ fn visual_preview_selects_rendered_text_and_code_copies_source() {
             panic!()
         };
         assert_eq!(text.lines().count(), 2);
-        assert!(text.starts_with("loom is a keyboard-first reader"));
+        assert!(text.starts_with("shiori is a keyboard-first reader"));
         type_str(&mut app, "vl");
         key(&mut app, KeyCode::Esc, KeyModifiers::NONE);
         assert!(!render(&mut app, width, height)
@@ -1126,7 +1134,7 @@ fn borders_none_still_renders_titles_and_modals() {
     let text2 = frame_text(&lines2);
     assert!(text2.contains("Help"), "{text2}");
     assert!(
-        text2.contains("Quit loom"),
+        text2.contains("Quit shiori"),
         "help body must render inside modal even with borders=none:\n{text2}"
     );
 }
@@ -1240,7 +1248,7 @@ fn footer_keeps_shortcuts_fixed_while_context_changes() {
         render(&mut app, width, 24);
         let mut fixed = None;
         for (needle, hint) in [
-            ("loom is a", ""),
+            ("shiori is a", ""),
             ("Linking notes", "enter follow link"),
             ("fn main()", "y copy code"),
             ("▾ Tip Quick start", "enter collapse"),
@@ -1253,7 +1261,7 @@ fn footer_keeps_shortcuts_fixed_while_context_changes() {
             assert!(!status.contains("backlinks"));
             if !hint.is_empty() {
                 assert_eq!(
-                    loom_tui::util::display_width(status),
+                    shiori_tui::util::display_width(status),
                     width as usize,
                     "{status}"
                 );
@@ -1322,7 +1330,7 @@ fn narrow_60_frame_and_resize_relayout() {
     // Resize back to minimum size still renders content.
     let (lines3, _, _) = render(&mut app, 44, 10);
     assert!(
-        frame_text(&lines3).contains("Welcome to loom"),
+        frame_text(&lines3).contains("Welcome to shiori"),
         "{}",
         frame_text(&lines3)
     );
@@ -1397,5 +1405,5 @@ fn suspend_emits_outcome_and_resume_marks_dirty() {
     let _ = render(&mut app, 120, 36);
     app.on_resume();
     let (lines, _, _) = render(&mut app, 120, 36);
-    assert!(frame_text(&lines).contains("Welcome to loom"));
+    assert!(frame_text(&lines).contains("Welcome to shiori"));
 }

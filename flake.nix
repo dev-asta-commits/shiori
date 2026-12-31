@@ -1,5 +1,5 @@
 {
-  description = "Loom — a terminal reader for Obsidian vaults";
+  description = "Shiori — a terminal reader for Obsidian vaults";
 
   inputs.nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
 
@@ -12,9 +12,9 @@
           pkgs = nixpkgs.legacyPackages.${system};
           manifest = builtins.fromTOML (builtins.readFile ./Cargo.toml);
         in rec {
-          default = loom;
-          loom = pkgs.rustPlatform.buildRustPackage {
-            pname = "loom";
+          default = shiori;
+          shiori = pkgs.rustPlatform.buildRustPackage {
+            pname = "shiori";
             inherit (manifest.package) version;
             src = pkgs.lib.fileset.toSource {
               root = ./.;
@@ -27,7 +27,7 @@
             preCheck = "export HOME=$TMPDIR";
             meta = {
               inherit (manifest.package) description;
-              mainProgram = "loom";
+              mainProgram = "shiori";
               platforms = [ "x86_64-linux" "aarch64-linux" ];
             };
           };

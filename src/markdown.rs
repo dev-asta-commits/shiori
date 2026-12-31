@@ -2182,7 +2182,7 @@ mod tests {
 
     #[test]
     fn local_images_and_embeds_use_index() {
-        let dir = std::env::temp_dir().join(format!("loom-md-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("shiori-md-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("sub")).unwrap();
         std::fs::write(dir.join("Other.md"), "# Other\n\nEmbedded body\n").unwrap();
@@ -2262,7 +2262,7 @@ mod tests {
 
     #[test]
     fn embed_cycles_and_depth_are_stopped() {
-        let dir = std::env::temp_dir().join(format!("loom-md-cycle-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("shiori-md-cycle-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("A.md"), "A body\n\n![[B]]\n").unwrap();

@@ -411,7 +411,7 @@ mod tests {
 
     #[test]
     fn kitty_painter_transmits_png_once_and_places() {
-        let dir = std::env::temp_dir().join(format!("loom-img-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("shiori-img-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         // Minimal PNG with valid signature + IHDR; kitty would reject invalid CRC but the

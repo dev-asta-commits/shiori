@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PTY smoke tests for the loom TUI lifecycle.
+"""PTY smoke tests for the shiori TUI lifecycle.
 
 Runs the real binary inside a pseudo-terminal, drives it with keystrokes, keeps a
 minimal terminal-screen model to assert on rendered text, and inspects the raw byte
@@ -23,7 +23,7 @@ import unicodedata
 
 BIN = sys.argv[1]
 VAULT = sys.argv[2]
-TMP = tempfile.mkdtemp(prefix="loom-pty-")
+TMP = tempfile.mkdtemp(prefix="shiori-pty-")
 CFG = os.path.join(TMP, "config.toml")
 with open(CFG, "w") as f:
     f.write("")
@@ -197,7 +197,7 @@ class Proc:
         env = os.environ.copy()
         env.pop("NO_COLOR", None)
         env["TERM"] = "xterm-256color"
-        env["LOOM_NO_KEYBOARD_ENHANCEMENT"] = "1"
+        env["SHIORI_NO_KEYBOARD_ENHANCEMENT"] = "1"
         if env_extra:
             env.update(env_extra)
         args = [BIN, VAULT, "--config", CFG]
@@ -303,7 +303,7 @@ def wait_ready(pr):
 def scenario_basic():
     pr = Proc(110, 32, {"SSH_CONNECTION": "test"})
     wait_ready(pr)
-    check("Welcome to loom" in pr.screen.text(), "note body not rendered", pr)
+    check("Welcome to shiori" in pr.screen.text(), "note body not rendered", pr)
     check("Explorer" not in pr.screen.text(), "unexpected sidebar", pr)
     pr.send(b"ll")
     # 17 cells of left margin, two movements, and one-based terminal coordinates.
@@ -343,10 +343,10 @@ def scenario_modals():
     pr = Proc(104, 30)
     wait_ready(pr)
     pr.send(b"?")
-    check(pr.wait_screen("Quit loom"), "'?' did not open help", pr)
+    check(pr.wait_screen("Quit shiori"), "'?' did not open help", pr)
     check(pr.wait_screen("Show all key bindings"), "help bindings missing", pr)
     pr.send(b"\x1b")
-    check(pr.wait_screen("Quit loom", absent=True), "Esc did not close help", pr)
+    check(pr.wait_screen("Quit shiori", absent=True), "Esc did not close help", pr)
     pr.send(b"/")
     check(pr.wait_screen("Find notes"), "'/' did not open finder", pr)
     pr.send(b"link")
@@ -355,9 +355,9 @@ def scenario_modals():
     check(pr.wait_screen("Backlinks in practice"), "Enter in finder did not open the note", pr)
     check(pr.wait_screen("Find notes", absent=True), "finder modal stayed open", pr)
     pr.send(b"?")
-    check(pr.wait_screen("Quit loom"), "help not shown after navigation", pr)
+    check(pr.wait_screen("Quit shiori"), "help not shown after navigation", pr)
     pr.send(b"q")  # closes help, must not quit
-    check(pr.wait_screen("Quit loom", absent=True), "'q' did not close help", pr)
+    check(pr.wait_screen("Quit shiori", absent=True), "'q' did not close help", pr)
     time.sleep(0.25)
     check(pr.p.poll() is None, "'q' in help quit the app instead of closing the modal")
     pr.send(b"q")

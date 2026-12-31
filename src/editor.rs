@@ -117,7 +117,7 @@ mod tests {
 
     #[test]
     fn runs_command_with_file_argument() {
-        let dir = std::env::temp_dir().join(format!("loom-editor-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("shiori-editor-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let out = dir.join("args.txt");

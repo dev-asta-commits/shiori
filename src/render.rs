@@ -381,7 +381,7 @@ fn draw_too_small(app: &App, frame: &mut Frame, area: Rect) {
 
 fn preview_title(app: &App) -> (String, Option<String>) {
     match &app.preview {
-        Preview::Empty => ("loom".to_string(), None),
+        Preview::Empty => ("shiori".to_string(), None),
         Preview::Loading { rel } => (
             app.index
                 .as_ref()
@@ -1381,7 +1381,7 @@ fn draw_help(app: &App, frame: &mut Frame, area: Rect, h: &HelpState) {
         frame,
         area,
         "Help",
-        Some(format!("loom {}", env!("CARGO_PKG_VERSION"))),
+        Some(format!("shiori {}", env!("CARGO_PKG_VERSION"))),
     );
     if body.width == 0 || body.height == 0 {
         return;

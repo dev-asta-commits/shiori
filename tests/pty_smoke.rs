@@ -5,7 +5,7 @@ use std::process::Command;
 
 #[test]
 fn pty_lifecycle_smoke() {
-    let bin = env!("CARGO_BIN_EXE_loom");
+    let bin = env!("CARGO_BIN_EXE_shiori");
     let vault = Path::new(env!("CARGO_MANIFEST_DIR")).join("examples/vault");
     let driver = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/pty_driver.py");
     let out = Command::new("python3")

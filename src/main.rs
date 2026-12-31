@@ -1,14 +1,3 @@
-use loom_tui::app::{App, AppInit, AppOutcome, MessageKind};
-use loom_tui::config::{
-    default_config_file, default_config_path, expand_path, load_config, Config, Icons,
-    ImageProtocol,
-};
-use loom_tui::editor::{resolve_editor, run_editor};
-use loom_tui::images::{cell_pixel_size, detect_protocol, ImagePainter};
-use loom_tui::keys::Keymap;
-use loom_tui::theme::Theme;
-use loom_tui::util;
-use loom_tui::vault::{build_index, load_content, spawn_worker, LoadedContent};
 use ratatui::backend::CrosstermBackend;
 use ratatui::crossterm::event::{
     self, DisableBracketedPaste, EnableBracketedPaste, Event, KeyEventKind,
@@ -19,6 +8,17 @@ use ratatui::crossterm::terminal::{
     disable_raw_mode, enable_raw_mode, EnterAlternateScreen, LeaveAlternateScreen,
 };
 use ratatui::Terminal;
+use shiori_tui::app::{App, AppInit, AppOutcome, MessageKind};
+use shiori_tui::config::{
+    default_config_file, default_config_path, expand_path, load_config, Config, Icons,
+    ImageProtocol,
+};
+use shiori_tui::editor::{resolve_editor, run_editor};
+use shiori_tui::images::{cell_pixel_size, detect_protocol, ImagePainter};
+use shiori_tui::keys::Keymap;
+use shiori_tui::theme::Theme;
+use shiori_tui::util;
+use shiori_tui::vault::{build_index, load_content, spawn_worker, LoadedContent};
 use std::io::{self, IsTerminal, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -99,10 +99,10 @@ fn parse_args(args: &[String]) -> Result<Cli, String> {
 
 fn help_text() -> String {
     format!(
-        r#"loom {version} — read and traverse Obsidian vaults in the terminal
+        r#"shiori {version} — read and traverse Obsidian vaults in the terminal
 
 USAGE:
-  loom [OPTIONS] [PATH|NOTE]
+  shiori [OPTIONS] [PATH|NOTE]
 
 ARGS:
   PATH|NOTE            Vault directory, a file inside a vault, or a note name
@@ -121,7 +121,7 @@ OPTIONS:
   -V, --version        Show version
 
 CONFIG:
-  $XDG_CONFIG_HOME/loom/config.toml  (default: ~/.config/loom/config.toml)
+  $XDG_CONFIG_HOME/shiori/config.toml  (default: ~/.config/shiori/config.toml)
   Missing config files fall back to built-in defaults. Run --init-config to
   create a documented starting point.
 
@@ -152,21 +152,23 @@ fn init_config(cli: &Cli) -> i32 {
         None => match default_config_path() {
             Some(p) => p,
             None => {
-                eprintln!("loom: cannot determine config directory (set XDG_CONFIG_HOME or HOME)");
+                eprintln!(
+                    "shiori: cannot determine config directory (set XDG_CONFIG_HOME or HOME)"
+                );
                 return 1;
             }
         },
     };
     if path.exists() && !cli.force {
         eprintln!(
-            "loom: config already exists: {} (use --force to overwrite, or --config PATH)",
+            "shiori: config already exists: {} (use --force to overwrite, or --config PATH)",
             path.display()
         );
         return 2;
     }
     if let Some(parent) = path.parent() {
         if let Err(e) = std::fs::create_dir_all(parent) {
-            eprintln!("loom: cannot create {}: {e}", parent.display());
+            eprintln!("shiori: cannot create {}: {e}", parent.display());
             return 1;
         }
     }
@@ -176,7 +178,7 @@ fn init_config(cli: &Cli) -> i32 {
             0
         }
         Err(e) => {
-            eprintln!("loom: cannot write {}: {e}", path.display());
+            eprintln!("shiori: cannot write {}: {e}", path.display());
             1
         }
     }
@@ -204,7 +206,7 @@ fn set_vault(path: &Path, dir: &str) -> Result<(), Box<dyn std::error::Error>> {
     }
     table.insert("vault", Item::Value(value));
     let updated = doc.to_string();
-    loom_tui::config::parse_config(&updated, path)?;
+    shiori_tui::config::parse_config(&updated, path)?;
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent)?;
     }
@@ -295,7 +297,7 @@ fn resolve_startup(
                     initial_query: None,
                 })
             } else {
-                Err("no vault configured: pass a vault path (`loom ~/vault`), set `vault` under [general] in config.toml, or run inside a vault folder".into())
+                Err("no vault configured: pass a vault path (`shiori ~/vault`), set `vault` under [general] in config.toml, or run inside a vault folder".into())
             }
         }
     }
@@ -305,13 +307,13 @@ fn run_print(cli: &Cli, cfg: &Config, startup: Startup) -> i32 {
     let index = match build_index(&startup.vault, &cfg.general.ignore, &mut |_, _| {}) {
         Ok(i) => i,
         Err(e) => {
-            eprintln!("loom: {e}");
+            eprintln!("shiori: {e}");
             return 1;
         }
     };
     let rel = if let Some(rel) = startup.initial_rel {
         if index.file_entry(&rel).is_none() {
-            eprintln!("loom: file not found in vault: {rel}");
+            eprintln!("shiori: file not found in vault: {rel}");
             return 1;
         }
         rel
@@ -331,7 +333,7 @@ fn run_print(cli: &Cli, cfg: &Config, startup: Startup) -> i32 {
         match found {
             Some(r) => r,
             None => {
-                eprintln!("loom: note not found: {q}");
+                eprintln!("shiori: note not found: {q}");
                 return 1;
             }
         }
@@ -347,7 +349,7 @@ fn run_print(cli: &Cli, cfg: &Config, startup: Startup) -> i32 {
             Some(r) => r,
             None => {
                 eprintln!(
-                    "loom: no Markdown notes in vault {}",
+                    "shiori: no Markdown notes in vault {}",
                     startup.vault.display()
                 );
                 return 1;
@@ -362,18 +364,18 @@ fn run_print(cli: &Cli, cfg: &Config, startup: Startup) -> i32 {
     );
     let doc = match content {
         LoadedContent::Note(d) => d,
-        LoadedContent::Image(img) => loom_tui::markdown::Doc::image_only(img),
+        LoadedContent::Image(img) => shiori_tui::markdown::Doc::image_only(img),
         LoadedContent::Other { rel, .. } => {
-            eprintln!("loom: no text preview for {rel}");
+            eprintln!("shiori: no text preview for {rel}");
             return 1;
         }
         LoadedContent::Error(e) => {
-            eprintln!("loom: {e}");
+            eprintln!("shiori: {e}");
             return 1;
         }
     };
     let width = cli.width.unwrap_or(88);
-    print!("{}", loom_tui::plain::render_plain(&doc, cfg, width));
+    print!("{}", shiori_tui::plain::render_plain(&doc, cfg, width));
     0
 }
 
@@ -386,7 +388,7 @@ static KBD_ON: AtomicBool = AtomicBool::new(false);
 static PANIC_HOOK: Once = Once::new();
 
 fn kbd_enhancement_supported() -> bool {
-    if std::env::var_os("LOOM_NO_KEYBOARD_ENHANCEMENT").is_some() {
+    if std::env::var_os("SHIORI_NO_KEYBOARD_ENHANCEMENT").is_some() {
         return false;
     }
     if let Ok(term) = std::env::var("TERM") {
@@ -482,12 +484,12 @@ fn run_tui(
     config_path: PathBuf,
 ) -> i32 {
     if !io::stdout().is_terminal() {
-        eprintln!("loom: stdout is not a terminal. Use `loom --print` for plain output.");
+        eprintln!("shiori: stdout is not a terminal. Use `shiori --print` for plain output.");
         return 2;
     }
     install_panic_hook();
     if let Err(e) = tty_enter() {
-        eprintln!("loom: cannot initialize terminal: {e}");
+        eprintln!("shiori: cannot initialize terminal: {e}");
         return 1;
     }
     let backend = CrosstermBackend::new(io::stdout());
@@ -495,7 +497,7 @@ fn run_tui(
         Ok(t) => t,
         Err(e) => {
             tty_leave();
-            eprintln!("loom: cannot initialize terminal: {e}");
+            eprintln!("shiori: cannot initialize terminal: {e}");
             return 1;
         }
     };
@@ -528,7 +530,7 @@ fn run_tui(
     match result {
         Ok(()) => 0,
         Err(e) => {
-            eprintln!("loom: {e}");
+            eprintln!("shiori: {e}");
             1
         }
     }
@@ -657,7 +659,7 @@ fn event_loop(
                 }
                 let mut placements = Vec::new();
                 terminal.draw(|frame| {
-                    let res = loom_tui::render::draw(app, frame);
+                    let res = shiori_tui::render::draw(app, frame);
                     placements = res.placements;
                 })?;
                 if !placements.is_empty() {
@@ -708,7 +710,7 @@ fn event_loop(
                             match reenter {
                                 Err(e) => {
                                     // Cannot restore the TUI: report and exit rather than run blind.
-                                    eprintln!("loom: {e}");
+                                    eprintln!("shiori: {e}");
                                     return Err(io::Error::new(io::ErrorKind::Other, e));
                                 }
                                 Ok(()) => {
@@ -726,7 +728,7 @@ fn event_loop(
                         libc::raise(libc::SIGTSTP);
                     }
                     if let Err(e) = enter_after_child(terminal, painter) {
-                        eprintln!("loom: {e}");
+                        eprintln!("shiori: {e}");
                         return Err(io::Error::new(io::ErrorKind::Other, e));
                     }
                     app.on_resume();
@@ -770,8 +772,8 @@ fn run(args: &[String]) -> i32 {
     let cli = match parse_args(args) {
         Ok(c) => c,
         Err(e) => {
-            eprintln!("loom: {e}");
-            eprintln!("Try `loom --help` for usage.");
+            eprintln!("shiori: {e}");
+            eprintln!("Try `shiori --help` for usage.");
             return 2;
         }
     };
@@ -780,11 +782,11 @@ fn run(args: &[String]) -> i32 {
         return 0;
     }
     if cli.version {
-        println!("loom {}", env!("CARGO_PKG_VERSION"));
+        println!("shiori {}", env!("CARGO_PKG_VERSION"));
         return 0;
     }
     if cli.set_vault && (cli.init_config || cli.print || cli.path.is_none()) {
-        eprintln!("loom: use --set-vault DIR with an optional --config PATH");
+        eprintln!("shiori: use --set-vault DIR with an optional --config PATH");
         return 2;
     }
     if cli.init_config {
@@ -793,13 +795,13 @@ fn run(args: &[String]) -> i32 {
     let explicit_cfg = cli.config.as_deref().map(|c| expand_path(c, &cwd()));
     if cli.set_vault {
         let Some(path) = explicit_cfg.or_else(default_config_path) else {
-            eprintln!("loom: cannot determine config directory");
+            eprintln!("shiori: cannot determine config directory");
             return 2;
         };
         return match set_vault(&path, cli.path.as_deref().unwrap()) {
             Ok(()) => 0,
             Err(e) => {
-                eprintln!("loom: cannot set vault in {}: {e}", path.display());
+                eprintln!("shiori: cannot set vault in {}: {e}", path.display());
                 2
             }
         };
@@ -807,7 +809,7 @@ fn run(args: &[String]) -> i32 {
     let (mut cfg, config_path, _exists) = match load_config(explicit_cfg.as_deref()) {
         Ok(v) => v,
         Err(e) => {
-            eprintln!("loom: {e}");
+            eprintln!("shiori: {e}");
             return 2;
         }
     };
@@ -817,27 +819,27 @@ fn run(args: &[String]) -> i32 {
     let theme = match cfg.theme() {
         Ok(t) => t,
         Err(e) => {
-            eprintln!("loom: {}: {e}", config_path.display());
+            eprintln!("shiori: {}: {e}", config_path.display());
             return 2;
         }
     };
     let keymap = match cfg.keymap() {
         Ok(k) => k,
         Err(e) => {
-            eprintln!("loom: {}: {e}", config_path.display());
+            eprintln!("shiori: {}: {e}", config_path.display());
             return 2;
         }
     };
     let startup = match resolve_startup(cli.path.as_deref(), &cfg, &config_path) {
         Ok(s) => s,
         Err(e) => {
-            eprintln!("loom: {e}");
+            eprintln!("shiori: {e}");
             return 2;
         }
     };
     if !startup.vault.is_dir() {
         eprintln!(
-            "loom: vault not found or not a directory: {}",
+            "shiori: vault not found or not a directory: {}",
             startup.vault.display()
         );
         return 2;

@@ -1051,7 +1051,7 @@ pub fn spawn_worker() -> Worker {
     let (cmd_tx, cmd_rx) = mpsc::channel::<WorkerCmd>();
     let (msg_tx, msg_rx) = mpsc::channel::<WorkerMsg>();
     std::thread::Builder::new()
-        .name("loom-worker".into())
+        .name("shiori-worker".into())
         .spawn(move || {
             while let Ok(cmd) = cmd_rx.recv() {
                 match cmd {
@@ -1128,7 +1128,7 @@ mod tests {
     use super::*;
 
     fn temp_vault(tag: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("loom-vault-{tag}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("shiori-vault-{tag}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         dir
@@ -1381,7 +1381,11 @@ mod tests {
 
     #[test]
     fn missing_vault_is_an_error() {
-        let err = build_index(Path::new("/definitely/not/here/loom"), &[], &mut |_, _| {});
+        let err = build_index(
+            Path::new("/definitely/not/here/shiori"),
+            &[],
+            &mut |_, _| {},
+        );
         assert!(err.is_err());
     }
 }

@@ -1,4 +1,4 @@
-//! loom — a keyboard-first TUI reader for Obsidian vaults.
+//! shiori — a keyboard-first TUI reader for Obsidian vaults.
 //!
 //! The binary in `main.rs` is a thin shell around these modules; everything here
 //! is usable from integration tests without a terminal.

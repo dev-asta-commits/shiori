@@ -1,16 +1,16 @@
 [package]
-name = "loom-tui"
+name = "shiori-tui"
 version = "0.1.0"
 edition = "2021"
-description = "loom — a keyboard-first TUI reader for Obsidian vaults"
+description = "shiori — a keyboard-first TUI reader for Obsidian vaults"
 license = "MIT"
 
 [lib]
-name = "loom_tui"
+name = "shiori_tui"
 path = "src/lib.rs"
 
 [[bin]]
-name = "loom"
+name = "shiori"
 path = "src/main.rs"
 
 [dependencies]

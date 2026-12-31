@@ -1,4 +1,4 @@
-//! Plain linear output for `loom --print` (no TUI, no ANSI escapes).
+//! Plain linear output for `shiori --print` (no TUI, no ANSI escapes).
 
 use crate::config::Config;
 use crate::layout::{layout_doc, LayoutCfg};

@@ -1,5 +1,5 @@
 ---
-tags: [project/loom]
+tags: [project/shiori]
 ---
 # Project Beta
 

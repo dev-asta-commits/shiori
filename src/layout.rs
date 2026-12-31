@@ -2307,7 +2307,7 @@ mod tests {
     fn image_placeholder_when_no_protocol_and_slot_when_enabled() {
         let theme = Theme::default_theme(false);
         let dir =
-            std::env::temp_dir().join(format!("loom-layout-img-{}-{}", std::process::id(), 1));
+            std::env::temp_dir().join(format!("shiori-layout-img-{}-{}", std::process::id(), 1));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let png: Vec<u8> = {
@@ -2372,7 +2372,7 @@ mod tests {
     #[test]
     fn embeds_render_header_and_barred_body_or_placeholder() {
         let theme = Theme::default_theme(false);
-        let dir = std::env::temp_dir().join(format!("loom-layout-emb-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("shiori-layout-emb-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(

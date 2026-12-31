@@ -1,5 +1,5 @@
 ---
-tags: [project/loom, active]
+tags: [project/shiori, active]
 status: active
 ---
 # Project Alpha

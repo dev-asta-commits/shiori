@@ -328,7 +328,7 @@ impl Action {
 
     pub fn description(self) -> &'static str {
         match self {
-            Action::Quit => "Quit loom",
+            Action::Quit => "Quit shiori",
             Action::Visual => "Select characters (Visual)",
             Action::VisualLine => "Select rows (Visual Line)",
             Action::Yank => "Copy selection or code block",

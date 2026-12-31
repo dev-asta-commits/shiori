@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
 fn bin() -> &'static str {
-    env!("CARGO_BIN_EXE_loom")
+    env!("CARGO_BIN_EXE_shiori")
 }
 
 #[test]
@@ -37,7 +37,7 @@ struct Sandbox {
 
 impl Sandbox {
     fn new(tag: &str) -> Sandbox {
-        let root = std::env::temp_dir().join(format!("loom-cli-{tag}-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("shiori-cli-{tag}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         let xdg = root.join("xdg");
         let cwd = root.join("cwd");
@@ -60,11 +60,11 @@ impl Sandbox {
             .env("XDG_CONFIG_HOME", &self.xdg)
             .env("HOME", &self.root)
             .env("TERM", "xterm-256color")
-            .env("LOOM_NO_KEYBOARD_ENHANCEMENT", "1");
+            .env("SHIORI_NO_KEYBOARD_ENHANCEMENT", "1");
         for (k, v) in envs {
             cmd.env(k, v);
         }
-        cmd.output().expect("failed to run loom")
+        cmd.output().expect("failed to run shiori")
     }
 
     fn write_config(&self, text: &str) -> PathBuf {
@@ -74,7 +74,7 @@ impl Sandbox {
     }
 
     fn default_config(&self) -> PathBuf {
-        self.xdg.join("loom").join("config.toml")
+        self.xdg.join("shiori").join("config.toml")
     }
 }
 
@@ -104,7 +104,7 @@ fn help_and_version() {
     assert!(out.contains("KEYS"), "{out}");
     let o = sb.run(&["--version"]);
     assert_eq!(o.status.code(), Some(0));
-    assert!(stdout(&o).starts_with("loom "));
+    assert!(stdout(&o).starts_with("shiori "));
 }
 
 #[test]
@@ -136,11 +136,11 @@ fn missing_vault_reports_helpful_error() {
 #[test]
 fn missing_explicit_config_exits_2() {
     let sb = Sandbox::new("nocfg");
-    let o = sb.run(&["--config", "/tmp/loom-does-not-exist-xyz.toml", "--print"]);
+    let o = sb.run(&["--config", "/tmp/shiori-does-not-exist-xyz.toml", "--print"]);
     assert_eq!(o.status.code(), Some(2));
     let err = stderr(&o);
     assert!(err.contains("file not found"), "{err}");
-    assert!(err.contains("loom-does-not-exist-xyz.toml"), "{err}");
+    assert!(err.contains("shiori-does-not-exist-xyz.toml"), "{err}");
 }
 
 #[test]
@@ -205,9 +205,9 @@ fn print_mode_renders_markdown_plainly() {
         !out.contains('\x1b'),
         "plain output must not contain ANSI escapes"
     );
-    assert!(out.contains("Welcome to loom"), "{out}");
+    assert!(out.contains("Welcome to shiori"), "{out}");
     assert!(out.contains("Properties"), "{out}");
-    assert!(out.contains("title") && out.contains("Welcome to loom"));
+    assert!(out.contains("title") && out.contains("Welcome to shiori"));
     assert!(
         out.contains("Hidden details appear when you press"),
         "collapsed callouts are expanded in print mode:\n{out}"
@@ -302,7 +302,7 @@ fn print_mode_ascii_and_width_flags() {
     assert!(out.contains("640x360"), "{out}");
     for line in out.lines() {
         assert!(
-            loom_tui::util::display_width(line) <= 50,
+            shiori_tui::util::display_width(line) <= 50,
             "line exceeds --width 50: {line:?}"
         );
     }
@@ -329,7 +329,7 @@ fn ascii_env_override_and_config_are_reflected() {
         "properties rows leaked:\n{out}"
     );
     assert!(!out.contains('╭') && !out.contains('▾'), "{out}");
-    assert!(out.contains("Welcome to loom"));
+    assert!(out.contains("Welcome to shiori"));
 }
 
 #[test]
@@ -339,7 +339,7 @@ fn init_config_writes_commented_default() {
     let o = sb.run(&["--init-config", "--config", target.to_str().unwrap()]);
     assert_eq!(o.status.code(), Some(0), "stderr: {}", stderr(&o));
     let text = fs::read_to_string(&target).unwrap();
-    assert!(text.contains("# loom configuration"), "{text}");
+    assert!(text.contains("# shiori configuration"), "{text}");
     assert!(
         text.contains("[general]")
             && text.contains("[ui]")
@@ -406,8 +406,8 @@ fn no_color_env_does_not_break_print_and_plain_has_no_escapes() {
 
 #[test]
 fn init_config_default_contents_parse_as_defaults() {
-    let text = loom_tui::config::default_config_file();
-    let cfg = loom_tui::config::parse_config(&text, Path::new("config.toml")).unwrap();
+    let text = shiori_tui::config::default_config_file();
+    let cfg = shiori_tui::config::parse_config(&text, Path::new("config.toml")).unwrap();
     assert!(!cfg.keys.is_empty() || cfg.keys.is_empty()); // compiles; keys are all commented out
     assert!(cfg.general.ignore.is_empty());
     assert!(cfg.ui.animations);
@@ -467,7 +467,7 @@ fn relative_vault_path_in_config_is_relative_to_config_file() {
 #[test]
 fn nonexistent_vault_in_config_is_reported_before_tui_starts() {
     let sb = Sandbox::new("badvault");
-    let cfg = sb.write_config("[general]\nvault = \"/tmp/loom-no-such-vault-xyz\"\n");
+    let cfg = sb.write_config("[general]\nvault = \"/tmp/shiori-no-such-vault-xyz\"\n");
     let o = sb.run(&["--print", "--config", cfg.to_str().unwrap()]);
     assert_eq!(o.status.code(), Some(2));
     assert!(stderr(&o).contains("vault not found"), "{}", stderr(&o));
@@ -486,7 +486,7 @@ fn path_argument_precedence_over_config_vault() {
         "# Other vault\n\nExplicit path wins.\n",
     )
     .unwrap();
-    let cfg = sb.write_config("[general]\nvault = \"/tmp/loom-no-such-vault-xyz\"\n");
+    let cfg = sb.write_config("[general]\nvault = \"/tmp/shiori-no-such-vault-xyz\"\n");
     let o = sb.run(&[
         "--print",
         "--config",

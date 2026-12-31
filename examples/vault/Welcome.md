@@ -1,6 +1,6 @@
 ---
-title: Welcome to loom
-tags: [guide, loom]
+title: Welcome to shiori
+tags: [guide, shiori]
 status: evergreen
 priority: 1
 authors:
@@ -11,9 +11,9 @@ meta:
   area: demo
   revision: 3
 ---
-# Welcome to loom
+# Welcome to shiori
 
-loom is a **keyboard-first reader** for your Obsidian vault. It renders notes in
+shiori is a **keyboard-first reader** for your Obsidian vault. It renders notes in
 *preview mode* by default — press `Ctrl+E` to open the current file in `$EDITOR`
 whenever you want to change something.
 
@@ -48,7 +48,7 @@ Open [[Notes/Linking|Linking notes]] with `Enter`.
 Jump straight to a heading: [[Notes/Linking#Backlinks in practice]]. An unresolved link such as
 [[Notes/Missing page]] is underlined and flagged with `?`.
 
-Tags work inline too: #guide #project/loom #tui.
+Tags work inline too: #guide #project/shiori #tui.
 
 Embed another note inline:
 
@@ -56,9 +56,9 @@ Embed another note inline:
 
 And show images right in the preview (kitty / Ghostty / WezTerm / iTerm2):
 
-![[assets/diagram.png|Diagram of the loom pipeline|40x14]]
+![[assets/diagram.png|Diagram of the shiori pipeline|40x14]]
 
-![loom avatar](assets/avatar.png)
+![shiori avatar](assets/avatar.png)
 
 ## Lists and tasks
 
