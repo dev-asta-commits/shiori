@@ -1,0 +1,34 @@
+[package]
+name = "loom-tui"
+version = "0.1.0"
+edition = "2021"
+description = "loom — a keyboard-first TUI reader for Obsidian vaults"
+license = "MIT"
+
+[lib]
+name = "loom_tui"
+path = "src/lib.rs"
+
+[[bin]]
+name = "loom"
+path = "src/main.rs"
+
+[dependencies]
+ratatui = "0.29"
+pulldown-cmark = { version = "0.13", default-features = false, features = ["html"] }
+serde = { version = "1", features = ["derive"] }
+toml = "0.8"
+toml_edit = "0.22"
+syntect = { version = "5.3", default-features = false, features = ["default-syntaxes", "regex-fancy"] }
+serde_yaml = "0.9"
+fuzzy-matcher = "0.3"
+regex-automata = "0.4"
+unicode-width = "0.2"
+unicode-segmentation = "1"
+shlex = "1"
+base64 = "0.22"
+libc = "0.2"
+strsim = "0.11"
+
+[profile.release]
+opt-level = 2

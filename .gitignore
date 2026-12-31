@@ -1,0 +1,15 @@
+/target
+/result
+/result-*
+/.direnv/
+/.env
+/.env.*
+!.env.example
+.DS_Store
+__pycache__/
+*.swp
+*.swo
+**/.obsidian/workspace*.json
+**/.obsidian/plugins/
+**/.trash/
+**/*.rs.bk
